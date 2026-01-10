@@ -1,264 +1,202 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Naruto Shippuden Bangla - S1</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Viral Video</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+  
   <style>
     :root {
-      --primary: #FF9900;
-      --bg: #121212;
-      --card: #1E1E1E;
-      --text: #EAEAEA;
-      --muted: #9E9E9E;
-      --success: #28a745;
+      --accent: #007AFF;
+      --danger: #FF3B30;
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body { font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: #1c1c1e; }
 
-    header { position: sticky; top: 0; z-index: 100; background: #181818; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #222; }
-    .logo { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 1.2rem; }
-    .search { flex: 1; }
-    .search input { width: 100%; padding: 8px 15px; border-radius: 20px; border: none; background: #2A2A2A; color: var(--text); outline: none; border: 1px solid #333; }
-
-    main { padding: 15px; min-height: 80vh; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border-radius: 10px; overflow: hidden; cursor: pointer; border: 1px solid #222; transition: 0.2s; position: relative; }
-    .card:active { transform: scale(0.96); }
-    .thumb { position: relative; aspect-ratio: 16 / 9; background: #000; }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .ep { padding: 8px; font-size: 13px; }
-    .ep b { color: var(--primary); display: block; margin-bottom: 2px; }
-    .ep span { font-size: 11px; color: var(--muted); }
-
-    .coming-soon-label {
-        position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.8);
-        color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; z-index: 10;
+    /* Login Overlay */
+    #auth-overlay {
+      position: fixed; inset: 0; background: #fff; z-index: 10000;
+      display: flex; justify-content: center; align-items: center; text-align: center;
     }
 
-    #adOverlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.95);
-      z-index: 2000; display: none; flex-direction: column;
-      justify-content: center; align-items: center; padding: 20px; text-align: center;
-    }
-    .progress-container { width: 80%; max-width: 300px; background: #333; height: 8px; border-radius: 10px; margin: 20px 0; overflow: hidden; }
-    .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.1s linear; }
+    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; display: none; }
+    header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
     
-    .player-overlay { position: fixed; inset: 0; background: #000; display: none; flex-direction: column; z-index: 999; }
-    .player-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #181818; border-bottom: 1px solid #222; }
-    .player-header button { background: #ff4444; border: none; color: #fff; padding: 6px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
-    video { width: 100%; flex: 1; background: #000; outline: none; }
-    
-    .download-section { background: #181818; padding: 15px; text-align: center; border-top: 1px solid #222; }
-    .btn-download { background: var(--success); color: white; border: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; max-width: 400px; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+    @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
 
-    .controls { display: flex; justify-content: space-between; padding: 15px; background: #181818; }
-    .controls button { background: #333; border: none; color: #fff; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 14px; min-width: 100px; }
-    .controls button.next { background: var(--primary); color: #000; font-weight: bold; }
+    .card { background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    h2 { margin-bottom: 20px; font-family: 'Poppins'; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+    input {
+      width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px;
+      outline: none; font-family: inherit; transition: 0.3s;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-save { background: var(--accent); color: white; margin-top: 10px; }
+    .btn-save:active { transform: scale(0.97); }
+
+    /* Video List */
+    .video-item {
+      display: flex; align-items: center; gap: 15px; padding: 15px;
+      background: #f9f9fb; border-radius: 15px; margin-bottom: 10px;
+      border: 1px solid #eee;
+    }
+    .video-item img { width: 60px; height: 40px; border-radius: 8px; object-fit: cover; }
+    .video-item-info { flex: 1; }
+    .video-item-info b { display: block; font-size: 0.95rem; }
+    .video-item-info span { font-size: 0.8rem; color: #888; }
+    
+    .btn-del {
+      background: #FFE5E5; color: var(--danger); width: 40px; height: 40px;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">🍥 Naruto Bangla</div>
-  <div class="search">
-    <input type="text" id="searchInput" placeholder="এপিসোড নম্বর খুঁজুন (যেমন: 1, 2...)" oninput="filterEpisodes()">
-  </div>
-</header>
-
-<main>
-  <div class="grid" id="grid"></div>
-  <div id="loader" style="text-align:center; padding: 40px; color: var(--muted);">লোডিং হচ্ছে...</div>
-</main>
-
-<div id="adOverlay">
-    <h3 id="adTitle" style="color: var(--primary); font-size: 1.5rem;">প্রসেসিং হচ্ছে...</h3>
-    <p style="font-size: 14px; color: #ccc; margin-top: 10px;">অ্যাডটি লোড হওয়া পর্যন্ত ৫ সেকেন্ড অপেক্ষা করুন</p>
-    <div class="progress-container"><div id="pBar" class="progress-bar"></div></div>
-    <p id="statusTxt" style="font-size: 12px; color: var(--muted);">বিজ্ঞাপন যাচাই করা হচ্ছে...</p>
-</div>
-
-<div class="player-overlay" id="player">
-  <div class="player-header">
-    <div id="playerTitle" style="font-size: 14px; font-weight: 600; color: var(--primary);"></div>
-    <button onclick="closePlayer()">বন্ধ করুন</button>
-  </div>
-  
-  <video id="video" controls controlsList="nodownload"></video>
-
-  <div class="download-section">
-      <button class="btn-download" onclick="triggerDownloadWithAd()">
-        <i class="fa fa-download"></i> ভিডিও ডাউনলোড করুন
-      </button>
-  </div>
-
-  <div class="controls">
-    <button onclick="playPrev()"><i class="fa fa-arrow-left"></i> পেছনে</button>
-    <button class="next" onclick="playNext()">পরের এপিসোড <i class="fa fa-arrow-right"></i></button>
+<div id="auth-overlay">
+  <div style="width: 90%; max-width: 350px;">
+    <h1 style="margin-bottom: 20px;">Admin Login</h1>
+    <input type="password" id="adminPass" placeholder="পাসওয়ার্ড দিন" style="text-align: center; margin-bottom: 15px;">
+    <button class="btn btn-save" onclick="checkAuth()">Login</button>
   </div>
 </div>
 
-<script>
-const AD_LINK = "https://www.google.com"; 
-const DEFAULT_THUMB = "https://resizing.flixster.com/kNw4dIpL5224SXHw6PdLqIxVglo=/fit-in/705x460/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p9161972_b_h10_aa.jpg";
-const WAIT_TIME = 5000; 
+<div class="container" id="admin-content">
+  <header>
+    <h1>Dashboard</h1>
+    <button onclick="location.reload()" style="background:none; border:none; color:var(--accent); cursor:pointer;">Logout</button>
+  </header>
 
-const episodes = [];
-for (let i = 1; i <= 220; i++) {
-  let videoUrl = ""; 
-  let isAvailable = false;
-
-  // এপিসোড ১ থেকে ৫ পর্যন্ত লিঙ্ক সেট করা হয়েছে
-  if (i === 1) {
-    videoUrl = "https://naruto-seson1-bangla.b-cdn.net/Naruto_%5BBengali%5D_1080P_S%E0%A7%A6%E0%A7%A7_E%E0%A7%A6%E0%A7%A7.mp4";
-    isAvailable = true;
-  } else if (i === 2) {
-    videoUrl = "https://naruto-seson1-bangla.b-cdn.net/Naruto_%5BBengali%5D_1080P_S%E0%A7%A6%E0%A7%A7_E%E0%A7%A6%E0%A7%A8.mp4";
-    isAvailable = true;
-  } else if (i === 3) {
-    // আপনি চাইলে এখানে ৩ নম্বর এপিসোডের আসল লিঙ্ক দিতে পারেন, আপাতত ডিফল্ট রাখা হয়েছে
-    videoUrl = "https://naruto-seson1-bangla.b-cdn.net/Naruto_%5BBengali%5D_1080P_S%E0%A7%A6%E0%A7%A7_E%E0%A7%A6%E0%A7%A7.mp4";
-    isAvailable = true;
-  } else if (i === 4) {
-    videoUrl = "https://naruto-seson1-bangla.b-cdn.net/Naruto_%5BBengali%5D_1080P_S%E0%A7%A6%E0%A7%A7_E%E0%A7%A6%E0%A7%A7.mp4";
-    isAvailable = true;
-  } else if (i === 5) {
-    videoUrl = "https://naruto-seson1-bangla.b-cdn.net/Naruto_%5BBengali%5D_1080P_S%E0%A7%A6%E0%A7%A7_E%E0%A7%A6%E0%A7%AB.mp4";
-    isAvailable = true;
-  }
-
-  episodes.push({
-    id: i,
-    title: `এপিসোড ${i}`,
-    season: `সিজন ১`,
-    url: videoUrl, 
-    thumb: DEFAULT_THUMB,
-    available: isAvailable
-  });
-}
-
-let currentDisplayList = [...episodes];
-let currentIndex = 0;
-
-function render(list) {
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  if(list.length === 0) {
-    grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; padding:20px;'>কোনো এপিসোড পাওয়া যায়নি!</p>";
-  }
-  list.forEach(ep => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.onclick = () => {
-        if(ep.available) {
-            triggerAdUnlock(ep.id, 'play');
-        } else {
-            alert("দুঃখিত! এই এপিসোডটি শীঘ্রই আসছে (Coming Soon)!");
-        }
-    };
-
-    card.innerHTML = `
-      <div class="thumb">
-        <img src="${ep.thumb}" alt="${ep.title}">
-        ${!ep.available ? '<div class="coming-soon-label">Coming Soon</div>' : ''}
+  <div class="grid">
+    <div class="card">
+      <h2><i class="fas fa-plus-circle"></i> Add New Video</h2>
+      <div class="form-group">
+        <label>এপিসোড নাম্বার</label>
+        <input type="number" id="epNo" placeholder="যেমন: 10">
       </div>
-      <div class="ep"><b>${ep.title}</b><span>${ep.season}</span></div>`;
-    grid.appendChild(card);
-  });
-  document.getElementById("loader").style.display = "none";
-}
+      <div class="form-group">
+        <label>ভিডিও টাইটেল</label>
+        <input type="text" id="epTitle" placeholder="ভিডিওর নাম">
+      </div>
+      <div class="form-group">
+        <label>ভিডিও URL (.mp4 লিঙ্ক)</label>
+        <input type="text" id="epUrl" placeholder="Direct Video Link">
+      </div>
+      <div class="form-group">
+        <label>থাম্বনেইল URL</label>
+        <input type="text" id="epThumb" placeholder="Image Link">
+      </div>
+      <button class="btn btn-save" id="saveBtn">Upload Video</button>
+    </div>
 
-render(episodes);
+    <div class="card">
+      <h2><i class="fas fa-play-circle"></i> Live Videos</h2>
+      <div id="videoList">Loading...</div>
+    </div>
+  </div>
+</div>
 
-function filterEpisodes() {
-  const query = document.getElementById("searchInput").value.trim();
-  currentDisplayList = episodes.filter(ep => ep.id.toString().includes(query));
-  render(currentDisplayList);
-}
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-function triggerAdUnlock(id, type) {
-  window.open(AD_LINK, '_blank');
-  document.getElementById("adOverlay").style.display = "flex";
-  document.getElementById("adTitle").innerText = type === 'play' ? "ভিডিও আনলক হচ্ছে..." : "ডাউনলোড লিংক তৈরি হচ্ছে...";
+  // --- আপনার ফায়ারবেস কনফিগ এখানে আপডেট করা হয়েছে ---
+  const firebaseConfig = {
+    apiKey: "AIzaSyA0F0Rvpc-eYA5MruXsDMXZ7AEh7O5QU_E",
+    authDomain: "kids-viral-video.firebaseapp.com",
+    projectId: "kids-viral-video",
+    storageBucket: "kids-viral-video.firebasestorage.app",
+    messagingSenderId: "442674026404",
+    appId: "1:442674026404:web:39c0e59400047aa10e5331",
+    measurementId: "G-QFZNNCYTQB"
+  };
 
-  let width = 0;
-  const pBar = document.getElementById("pBar");
-  const interval = setInterval(() => {
-    width += 2;
-    pBar.style.width = width + "%";
-    if (width >= 100) {
-      clearInterval(interval);
-      document.getElementById("adOverlay").style.display = "none";
-      pBar.style.width = "0%";
-      if(type === 'play') openPlayer(id);
-      if(type === 'download') startDownload();
-    }
-  }, WAIT_TIME / 50);
-}
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
 
-function openPlayer(id) {
-  currentIndex = currentDisplayList.findIndex(e => e.id === id);
-  const ep = currentDisplayList[currentIndex];
-  if(!ep.available) return;
-
-  const video = document.getElementById("video");
-  const playerTitle = document.getElementById("playerTitle");
-  playerTitle.textContent = `${ep.title} - ${ep.season}`;
-  video.src = ep.url;
-  document.getElementById("player").style.display = "flex";
-  video.play();
-}
-
-function closePlayer() {
-  const video = document.getElementById("video");
-  video.pause();
-  video.src = "";
-  document.getElementById("player").style.display = "none";
-}
-
-function triggerDownloadWithAd() {
-    triggerAdUnlock(null, 'download');
-}
-
-function startDownload() {
-    const videoUrl = document.getElementById("video").src;
-    const epTitle = document.getElementById("playerTitle").innerText;
-    const link = document.createElement('a');
-    link.href = videoUrl;
-    link.download = epTitle + ".mp4";
-    link.target = "_blank"; 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-function playNext() {
-  if (currentIndex < currentDisplayList.length - 1) {
-    const nextEp = currentDisplayList[currentIndex + 1];
-    if(nextEp.available) {
-        currentIndex++;
-        openPlayer(nextEp.id);
+  // ১. অথেন্টিকেশন (পাসওয়ার্ড: 1234)
+  window.checkAuth = function() {
+    const pass = document.getElementById('adminPass').value;
+    if(pass === "1234") { 
+      document.getElementById('auth-overlay').style.display = 'none';
+      document.getElementById('admin-content').style.display = 'block';
     } else {
-        alert("পরের এপিসোডটি এখনো আপলোড করা হয়নি!");
+      alert("ভুল পাসওয়ার্ড!");
     }
-  } else {
-    alert("আপনি শেষ এপিসোডে আছেন!");
   }
-}
 
-function playPrev() {
-  if (currentIndex > 0) {
-    const prevEp = currentDisplayList[currentIndex - 1];
-    if(prevEp.available) {
-        currentIndex--;
-        openPlayer(prevEp.id);
+  // ২. ভিডিও যোগ করা
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const epNo = parseInt(document.getElementById('epNo').value);
+    const title = document.getElementById('epTitle').value;
+    const url = document.getElementById('epUrl').value;
+    const thumb = document.getElementById('epThumb').value;
+
+    if(!epNo || !title || !url) return alert("সব তথ্য দিন!");
+
+    try {
+      await addDoc(collection(db, "videos"), {
+        episodeNo: epNo,
+        title: title,
+        url: url,
+        thumb: thumb
+      });
+      alert("সফলভাবে যোগ হয়েছে!");
+      document.getElementById('epNo').value = "";
+      document.getElementById('epTitle').value = "";
+      document.getElementById('epUrl').value = "";
+      document.getElementById('epThumb').value = "";
+    } catch (e) { alert("Error: " + e.message); }
+  });
+
+  // ৩. রিয়েলটাইম লিস্ট দেখানো
+  const q = query(collection(db, "videos"), orderBy("episodeNo", "desc"));
+  onSnapshot(q, (snapshot) => {
+    const list = document.getElementById('videoList');
+    list.innerHTML = "";
+    snapshot.forEach((vDoc) => {
+      const data = vDoc.data();
+      list.innerHTML += `
+        <div class="video-item">
+          <img src="${data.thumb || 'https://via.placeholder.com/60'}">
+          <div class="video-item-info">
+            <b>#${data.episodeNo} - ${data.title}</b>
+            <span>ID: ${vDoc.id.substring(0,8)}</span>
+          </div>
+          <button class="btn-del" onclick="deleteVideo('${vDoc.id}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      `;
+    });
+  });
+
+  // ৪. ডিলিট ফাংশন
+  window.deleteVideo = async (id) => {
+    if(confirm("আপনি কি নিশ্চিত এটি মুছে ফেলতে চান?")) {
+      try {
+        await deleteDoc(doc(db, "videos", id));
+      } catch (e) {
+        alert("ডিলিট করতে সমস্যা হয়েছে: " + e.message);
+      }
     }
-  }
-}
+  };
 </script>
+
 </body>
-</html>
+  </html>
